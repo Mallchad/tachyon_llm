@@ -5,7 +5,8 @@ docker run -d -p 8009:8080 --add-host=host.docker.internal:host-gateway -v open-
 
 # WARNING: Running it through sed and "-f -" changes the root from the docker
 # yml to the working directory
-sed --expression "s/<litellm_master_key>/${LITE_LLM_MASTER_KEY:?}/" --expression "s/<litellm_salt_key>/${LITE_LLM_SALT_KEY:?}/"  source/lite_llm_docker.yml | podman compose -f - --project-name tachyon_llm --podman-run-args="--replace"  up -d
+
+LITE_LLM_MASTER_KEY="$(cat secrets/lite_llm_master_key)" LITE_LLM_SALT_KEY="$(cat secrets/lite_llm_salt)" ; sed --expression "s/<litellm_master_key>/${LITE_LLM_MASTER_KEY:?}/" --expression "s/<litellm_salt_key>/${LITE_LLM_SALT_KEY:?}/"  source/lite_llm_docker.yml | podman compose -f - --project-name tachyon_llm --podman-run-args="--replace"  up -d
 
 # litellm compose from web
 curl -sSL https://docs.litellm.ai/docker-compose.yml | docker compose -f - up -d

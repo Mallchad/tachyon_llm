@@ -13,7 +13,8 @@ networks:
 
 services:
   litellm:
-    image: docker.litellm.ai/berriai/litellm:latest
+    image: docker.litellm.ai/berriai/litellm:v1.100.3
+# Latest is always being compromised
     command: [ "--config", "/app/data/litellm/config.yaml" ]
 
     networks:
@@ -23,8 +24,8 @@ services:
       - "8002:8002"
     environment:
       CONFIG_FILE_PATH: "/app/data/litellm/config.yaml"
-      LITELLM_MASTER_KEY:  <litellm_master_key>
-      LITELLM_SALT_KEY: <litellm_salt_key>
+      LITELLM_MASTER_KEY:  "<litellm_master_key>"
+      LITELLM_SALT_KEY: "<litellm_salt_key>"
       DATABASE_URL: postgresql://litellm:litellm@db:5432/litellm
       STORE_MODEL_IN_DB: "True"
 

@@ -1,5 +1,8 @@
 # open_webui
-docker run -d -p 8009:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data -e WEBUI_SECRET_KEY=your-secret-key --name open_webui --replace --restart always --network llm ghcr.io/open-webui/open-webui:main
+# unused port mappings
+#  -p 8009:8080 --add-host=host.docker.internal:host-gateway
+# docker run -d -v open-webui:/app/backend/data -e WEBUI_SECRET_KEY="<no_key>" --name open_webui --replace --restart always --network="container:tachyon_llm_litellm_database_1"  ghcr.io/open-webui/open-webui:main
+ podman run -d -v open-webui:/app/backend/data -e WEBUI_SECRET_KEY="<no_key>" -e "PORT=8080" --name open_webui --pod pod_tachyon_llm --replace --restart always --network="container:tachyon_llm_litellm_database_1"  ghcr.io/open-webui/open-webui:main
 
 # lite_llm
 

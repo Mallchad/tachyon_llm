@@ -41,6 +41,8 @@ services:
     ports:
       - "0.0.0.0:4000:4000"
       - "0.0.0.0:8002:8002"
+      # For OpenWebUI
+      - "8009:8009"
 
     environment:
       POSTGRES_USER: litellm

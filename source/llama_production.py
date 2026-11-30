@@ -123,7 +123,7 @@ def run_gemma4_moe() -> None:
         # Multi-Modal Projector
         "--mmproj", "/local/data/neural_net/gguf/gemma-4-26B-A4B-it-mmproj-BF16.gguf",
         # Doesn't fit unless we push the mmproj to the CPU, it slows down image processing a lot.
-        "--no-mmproj-offload",
+        # "--no-mmproj-offload",
 
         # Network Settings
         "--host", host_ip,
@@ -297,9 +297,9 @@ def run_qwen3_a3b() -> None:
 qwen3_8_27B_q4 = llm_config(
     "Qwen3.8-27B-UD-IQ4_XS",
     "/local/data/neural_net/gguf/Qwen3.8-27B-UD-IQ4_XS.gguf",
-    gpu_split_ratio = "7000,12000",
+    gpu_split_ratio = "8000,12000",
     # "8000,12000",
-    context_size = 16000
+    context_size = 64000
 )
 def run_qwen3_8_27b() -> None:
     model = qwen3_8_27B_q4
@@ -321,16 +321,18 @@ def run_qwen3_8_27b() -> None:
 
         # Enable multi-token prediction for speed
         # It is indeed faster with dense models
-        "--spec-draft-model", "/local/data/neural_net/gguf/mtp-Qwen3.8-27B-Q4_0.gguf",
-        "--spec-type", "draft-mtp",
+        # "--spec-draft-model", "/local/data/neural_net/gguf/mtp-Qwen3.8-27B-Q4_0.gguf",
+        # "--spec-type", "draft-mtp",
+        # "--cache-type-k-draft", "q4_0",
+        # "--cache-type-v-draft", "q4_0",
         # Number of tokens predicted, variable speedup
-        "--spec-draft-n-max", "1",
+        # "--spec-draft-n-max", "1",
         # "--spec-draft-n-max", "2",
 
         # No parallel processing
         "--parallel", "1",
         "--main-gpu", "0",
-        # "--verbose",
+        "--verbose",
         "--gpu-layers", "all",
         "--log-prompts-dir", "~/tmp/llama_server_prompts.log",
         "--reasoning", "on",
@@ -386,12 +388,56 @@ def run_talkie_1930_q8() -> None:
         "--port", str(port)
     ] )
 
+inkling_2_mini = llm_config(
+    "Inkling-2-Mini.gguf",
+    # Fat One
+    # "/home/mallchad/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+    # Small One
+    "/home/mallchad/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-IQ4_XS.gguf"
+    gpu_split_ratio = "8000,12000",
+    # "8000,12000",
+    context_size = 64000
+)
+def run_inkling2_mini() -> None:
+    model = qwen3_8_27B_q4
+    tyon.execute_list([
+        "/usr/bin/llama-server",
+        "--alias", model.model_name,
+        "--model", model.model_file,
+        "--models-max", "1",
+        "-c", str(model.context_size),
+        # NOTE: Accuracy suffers really badly if you quantize the kv cache
+        "--cache-type-k", "bf16",
+        "--cache-type-v", "bf16",
+        "--cache-ram", "32000",
+
+        "--flash-attn", "on",
+
+        # No parallel processing
+        "--parallel", "1",
+        "--main-gpu", "0",
+        # "--verbose",
+        "--gpu-layers", "all",
+        "--log-prompts-dir", "~/tmp/llama_server_prompts.log",
+        "--reasoning", "on",
+
+        # "--split-mode", "row",
+        "--tensor-split", model.gpu_split_ratio,
+
+        # Network Settings
+        "--host", host_ip,
+        "--port", str(port)
+    ] )
 
 
-run_gemma4_moe()
+
+
+# run_gemma4_moe()
+# run_qwen3_8_27b()
+run_inkling2_mini()
+
 # run_gemma4_e2b_q4()
 # run_qwen3_a3b()
-# run_qwen3_8_27b()
 # run_gemma4_moe_q5_k_s()
 # run_gemma4_e4b_q8()
 

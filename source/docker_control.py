@@ -17,3 +17,5 @@ curl -sSL https://docs.litellm.ai/docker-compose.yml | docker compose -f - up -d
 # commands are different
 
 podman run --detach --name opencode --replace --network="container:tachyon_llm_litellm_database_1" --pod=pod_tachyon_llm -v /local/repos:/local/repos -v opencode_config:/home/mallchad ghcr.io/anomalyco/opencode:2.0.0 serve --hostname "0.0.0.0" --port 8008
+
+podman logs opencode | grep password | cut -c "17-" | xclip -selection clipboard

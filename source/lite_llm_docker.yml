@@ -43,6 +43,8 @@ services:
       - "0.0.0.0:8002:8002"
       # For OpenWebUI
       - "8009:8009"
+      # Map a whole range for AI containers
+      - "0.0.0.0:8002-8025:8002-8025"
 
     environment:
       POSTGRES_USER: litellm

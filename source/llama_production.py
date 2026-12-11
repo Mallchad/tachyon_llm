@@ -21,6 +21,8 @@ import tachyon_library as tyon
 #     "--port", "8080" ]
 #              )
 
+llama_sever_filename = "/home/mallchad/tmp/llama-b13171/llama-server"
+
 class llm_config(NamedTuple):
     model_name: str
     model_file: str
@@ -34,9 +36,8 @@ gpu_split_full_both = "8, 12"
 gpu_split_rtx3080_dominant = "10,4"
 gpu_split_rtx3060_dominant = "6,12"
 gpu_split_ratio: str = gpu_split_full_both
-# Stolen by jitsi meet
-# port: int = 8080
-port: int = 8006
+# Port 8080 is really oversaturated
+port: int = 8026
 # host_ip = "192.168.1.172"
 host_ip = "100.94.72.0"
 
@@ -93,7 +94,7 @@ def run_gemma4_moe() -> None:
     model = gemma4_26_a4b
 
     command_args = [
-        "/usr/bin/llama-server",
+        llama_sever_filename,
         "--alias", model.model_name,
         "--model", model.model_file,
         "--models-max", "1",
@@ -148,7 +149,7 @@ def run_gemma4_moe() -> None:
 def run_gemma4_moe_q5_k_s() -> None:
     model = gemma4_26_a4b_q5
     tyon.execute_list([
-        "/usr/bin/llama-server",
+        llama_sever_filename,
         "--alias", model.model_name,
         "--model", model.model_file,
         "--models-max", "1",
@@ -188,7 +189,7 @@ def run_gemma4_moe_q5_k_s() -> None:
 def run_gemma4_e4b_q8() -> None:
     model = gemma4_e4b_q8
     tyon.execute_list([
-        "/usr/bin/llama-server",
+        llama_sever_filename,
         "--alias", model.model_name,
         "--model", model.model_file,
 
@@ -229,7 +230,7 @@ def run_gemma4_e4b_q8() -> None:
 def run_gemma4_e2b_q4() -> None:
     model = gemma4_e2b_q4
     tyon.execute_list([
-    "/usr/bin/llama-server",
+    llama_sever_filename,
     "--alias", model.model_name,
     "--model", model.model_file,
 
@@ -261,7 +262,7 @@ def run_gemma4_e2b_q4() -> None:
 def run_qwen3_a3b() -> None:
     model = qwen3_a3b_q4
     tyon.execute_list([
-        "/usr/bin/llama-server",
+        llama_sever_filename,
         "--alias", model.model_name,
         "--model", model.model_file,
         "--models-max", "1",
@@ -304,7 +305,7 @@ qwen3_8_27B_q4 = llm_config(
 def run_qwen3_8_27b() -> None:
     model = qwen3_8_27B_q4
     tyon.execute_list([
-        "/usr/bin/llama-server",
+        llama_sever_filename,
         "--alias", model.model_name,
         "--model", model.model_file,
         "--models-max", "1",
@@ -361,7 +362,7 @@ talkie_1930_q8 = llm_config(
 def run_talkie_1930_q8() -> None:
     model = talkie_1930_q8
     tyon.execute_list([
-        "/usr/bin/llama-server",
+        llama_sever_filename,
         "--alias", model.model_name,
         "--model", model.model_file,
         # "--verbose",
@@ -394,14 +395,14 @@ inkling_2_mini = llm_config(
     # "/home/mallchad/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf",
     # Small One
     "/home/mallchad/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-IQ4_XS.gguf",
-    gpu_split_ratio = "8000,12000",
+    gpu_split_ratio = "3000,12000",
     # "8000,12000",
     context_size = 64000
 )
 def run_inkling2_mini() -> None:
     model = inkling_2_mini
     tyon.execute_list([
-        "/usr/bin/llama-server",
+        llama_sever_filename,
         "--alias", model.model_name,
         "--model", model.model_file,
         "--models-max", "1",
@@ -421,7 +422,9 @@ def run_inkling2_mini() -> None:
         "--log-prompts-dir", "~/tmp/llama_server_prompts.log",
         "--reasoning", "on",
 
+        "--split-mode", "layer",
         # "--split-mode", "row",
+        # "--split-mode", "tensor",
         "--tensor-split", model.gpu_split_ratio,
 
         # Network Settings

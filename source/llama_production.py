@@ -393,13 +393,13 @@ inkling_2_mini = llm_config(
     # Fat One
     # "/home/mallchad/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf",
     # Small One
-    "/home/mallchad/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-IQ4_XS.gguf"
+    "/home/mallchad/.cache/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-IQ4_XS.gguf",
     gpu_split_ratio = "8000,12000",
     # "8000,12000",
     context_size = 64000
 )
 def run_inkling2_mini() -> None:
-    model = qwen3_8_27B_q4
+    model = inkling_2_mini
     tyon.execute_list([
         "/usr/bin/llama-server",
         "--alias", model.model_name,

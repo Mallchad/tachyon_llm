@@ -4,3 +4,6 @@ secrets
 
 # Whitelist
 !source
+!opencode.jsonc
+!skills
+!skills/**

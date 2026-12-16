@@ -399,6 +399,8 @@ inkling_2_mini = llm_config(
     # "8000,12000",
     context_size = 64000
 )
+
+
 def run_inkling2_mini() -> None:
     model = inkling_2_mini
     tyon.execute_list([
@@ -433,11 +435,63 @@ def run_inkling2_mini() -> None:
     ] )
 
 
+qwen4_35b = llm_config(
+    model_name := "qwen4_35b",
+    # 4 bit
+    # model_file = "/home/mallchad/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+    # 3 bit
+    model_file := "/home/mallchad/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+    gpu_split_ratio = "8000,12000",
+    # "8000,12000",
+    context_size = 32000
+)
+
+
+def run_qwen4_35b() -> None:
+    model = qwen4_35b
+    tyon.execute_list([
+        llama_sever_filename,
+        "--alias", model.model_name,
+        "--model", model.model_file,
+        # "--shard", "/home/mallchad/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf,"
+        # "--shard", "/home/mallchad/.cache/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+        # "--models-max", "1",
+        "-c", str(model.context_size),
+        # NOTE: Accuracy suffers really badly if you quantize the kv cache
+        "--cache-type-k", "bf16",
+        "--cache-type-v", "bf16",
+        "--cache-ram", "32000",
+
+        "--flash-attn", "on",
+
+        # No parallel processing
+        "--parallel", "1",
+        "--main-gpu", "0",
+        "--verbose",
+        "--gpu-layers", "all",
+        # "--gpu-layers", "40",
+        # Move a few highly specific layers to the CPU
+        # "--override-tensor", "tokenizer.ggml.tokens=CPU",
+        # "--override-tensor", "qwen4exp.ple.layer_multipliers=CPU",
+        # "--override-tensor", r"blk\.(3[6-9])\..*ffn_.*_exps.*=CPU",
+        "--log-prompts-dir", "/home/mallchad/tmp/llama_server_prompts.log",
+        "--reasoning", "on",
+
+        "--split-mode", "layer",
+        # "--split-mode", "row",
+        # "--split-mode", "tensor",
+        "--tensor-split", model.gpu_split_ratio,
+
+        # Network Settings
+        "--host", host_ip,
+        "--port", str(port)
+    ] )
 
 
 # run_gemma4_moe()
 # run_qwen3_8_27b()
-run_inkling2_mini()
+# run_inkling2_mini()
+run_qwen4_35b()
 
 # run_gemma4_e2b_q4()
 # run_qwen3_a3b()
